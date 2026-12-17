@@ -1,60 +1,60 @@
 #!/usr/bin/env python3
-"""Emit the Funniest 2030 Prediction line for the make.fun harness.
+"""Write the Funniest 2030 Prediction one-liner for the make.fun harness.
 
-One wholesome, believable slice of ordinary 2030 life: the call
-technology improves and Grandma's opening line does not.
-Checked against the 160-character, one-line gate before writing.
+The joke: 2030 video calls translate and subtitle themselves, yet every
+family call still opens with the same mute-button ritual. The line is
+validated against the 160-character single-line gate before it is written,
+so a bad edit fails loudly here instead of at judging time.
 """
 
 import os
 import sys
 
-TEXT = (
+LINE = (
     "In 2030, Grandma's video call will auto-translate, add live "
     "subtitles, and still begin: 'Can you hear me? I think you're on mute.'"
 )
-LIMIT = 160
+MAX_CHARS = 160
 
 
-def validate(text):
-    """Return every way the line could fail the gate."""
-    problems = []
+def gate_problems(text):
+    """List every reason `text` would miss the one-line gate."""
+    found = []
     if not text.strip():
-        problems.append("blank entry")
-    if len(text) > LIMIT:
-        problems.append(f"{len(text)} characters exceeds {LIMIT}")
-    if text.strip() != text:
-        problems.append("leading or trailing whitespace")
-    if any(ch in text for ch in "\n\r\t"):
-        problems.append("entry must be exactly one line")
+        found.append("the line is blank")
+    if len(text) > MAX_CHARS:
+        found.append(f"{len(text)} characters, over the {MAX_CHARS} limit")
+    if text != text.strip():
+        found.append("leading or trailing whitespace")
+    if any(mark in text for mark in "\n\r\t"):
+        found.append("the entry must stay on exactly one line")
     if "  " in text:
-        problems.append("double space inside the line")
+        found.append("a double space sneaked in")
     if "2030" not in text:
-        problems.append("prediction never names 2030")
-    return problems
+        found.append("the prediction never names 2030")
+    return found
 
 
-def destination():
-    """Harness output when mounted, otherwise a folder beside the script."""
+def output_path():
+    """Harness mount when present, else an output folder by the script."""
     if os.path.isdir("/output"):
         return "/output/entry.txt"
-    here = os.path.dirname(os.path.abspath(__file__))
-    folder = os.path.join(here, "output")
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
     os.makedirs(folder, exist_ok=True)
     return os.path.join(folder, "entry.txt")
 
 
 def main():
-    issues = validate(TEXT)
-    if issues:
-        for issue in issues:
-            print(f"invalid entry: {issue}", file=sys.stderr)
+    problems = gate_problems(LINE)
+    if problems:
+        for problem in problems:
+            print(f"invalid entry: {problem}", file=sys.stderr)
         return 1
-    path = destination()
+    path = output_path()
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(TEXT + "\n")
-    print(f"wrote {len(TEXT)} characters to {path}")
-    print(TEXT)
+        handle.write(LINE + "\n")
+    print(f"wrote {len(LINE)} of {MAX_CHARS} characters to {path}")
+    print(LINE)
     return 0
 
 
